@@ -79,7 +79,8 @@ function gnista(x, y, s) {
 
 function text(t, x, y, storlek, farg, justering) {
   ctx.fillStyle = farg || '#2C2A26';
-  ctx.font = '700 ' + Math.round(storlek) + 'px system-ui, sans-serif';
+  /* never smaller than 12 px, so the labels can be read on a phone too */
+  ctx.font = '700 ' + Math.round(Math.max(12, storlek)) + 'px system-ui, sans-serif';
   ctx.textAlign = justering || 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(t, x, y);
@@ -154,20 +155,17 @@ function ritaVyer(w, h) {
   text('framifrån', x0 + bredd / 2, topp + bh + u * 0.085, u * 0.050, '#3E5A6B');
   text('bredd + höjd', x0 + bredd / 2, topp + bh + u * 0.145, u * 0.040, '#7A6A55');
 
-  /* ovanifrån: bredd x djup, med hålet som streckad ring */
+  /* ovanifrån: bredd x djup. Den dolda kanten (en mellanbotten inne i lådan) syns inte uppifrån,
+     framifrån och från sidan ligger den på samma höjd – vyerna ska stämma med varandra */
   const x1 = x0 + bredd + mellan, djup = bh * 0.66;
   detalj(x1, topp, bredd, djup, '#FBF6EC');
-  ctx.save();
-  ctx.strokeStyle = '#3E5A6B'; ctx.lineWidth = 2; ctx.setLineDash([7, 6]);
-  ctx.beginPath(); ctx.arc(x1 + bredd / 2, topp + djup / 2, Math.min(bredd, djup) * 0.26, 0, Math.PI * 2); ctx.stroke();
-  ctx.restore();
   text('ovanifrån', x1 + bredd / 2, topp + bh + u * 0.085, u * 0.050, '#3E5A6B');
   text('bredd + djup', x1 + bredd / 2, topp + bh + u * 0.145, u * 0.040, '#7A6A55');
 
   /* från sidan: djup x höjd */
   const x2 = x1 + bredd + mellan, smal = bredd * 0.62;
   detalj(x2 + (bredd - smal) / 2, topp, smal, bh, '#FBF6EC');
-  streckad(x2 + (bredd - smal) / 2, topp + bh * 0.30, x2 + (bredd + smal) / 2, topp + bh * 0.30);
+  streckad(x2 + (bredd - smal) / 2 + smal * 0.12, topp + bh * 0.72, x2 + (bredd + smal) / 2 - smal * 0.12, topp + bh * 0.72);
   text('från sidan', x2 + bredd / 2, topp + bh + u * 0.085, u * 0.050, '#3E5A6B');
   text('djup + höjd', x2 + bredd / 2, topp + bh + u * 0.145, u * 0.040, '#7A6A55');
 
@@ -200,8 +198,8 @@ function ritaMatt(w, h) {
   matt(x, y - u * 0.075, x + bw, y - u * 0.075, '800 mm', u * 0.055, false);
   /* höjd till vänster */
   matt(x - u * 0.075, y, x - u * 0.075, y + bh, '?', u * 0.062, true);
-  /* djup till höger */
-  matt(x + bw + u * 0.075, y, x + bw + u * 0.075, y + bh, '300 mm', u * 0.050, true);
+  /* djupet syns inte framifrån: det står som text, inte som en måttlinje i vyn */
+  text('djup 300 mm', x + bw / 2, y + bh + u * 0.08, u * 0.045, '#C97B5A');
 
   text('en hylla sedd framifrån', w / 2, h * 0.87, u * 0.048, '#3E5A6B');
   text('alla mått i millimeter', w / 2, h * 0.94, u * 0.040, '#7A6A55');
@@ -290,7 +288,13 @@ function startaBild(tyst) {
   kk.className = '';
   const rad = $('#svar');
   rad.innerHTML = '';
-  u.svar.forEach(function (text, k) {
+  /* the cards in a new order every time: in data.js the right answer is often the first */
+  const ordning = u.svar.map(function (_, k) { return k; });
+  for (let j = ordning.length - 1; j > 0; j--) {
+    const r = Math.floor(Math.random() * (j + 1)); const t = ordning[j]; ordning[j] = ordning[r]; ordning[r] = t;
+  }
+  ordning.forEach(function (k) {
+    const text = u.svar[k];
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'svar';
@@ -360,6 +364,7 @@ function tryck(k, b) {
 /* Nästa: rösten får läsa klart förklaringen tills eleven trycker. Ingen klocka går vidare. */
 function visaNasta() {
   $('#nastarad').hidden = false;
+  layout(); /* the Next row takes room from the scene: draw it again at its new size */
   $('#nasta').scrollIntoView({ block: 'nearest' });
 }
 

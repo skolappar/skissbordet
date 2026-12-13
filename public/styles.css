@@ -46,7 +46,7 @@ h1{font-size:2rem;margin:.2rem 0 .4rem;letter-spacing:.5px}
 #spel{flex:1 1 auto;display:flex;flex-direction:column;gap:8px;padding:6px 12px 12px 92px;min-height:0}
 #fragText{font-size:1.25rem;line-height:1.35;margin:2px 0 0;font-weight:600;max-width:980px}
 #scen{flex:1 1 auto;position:relative;min-height:150px;background:var(--papper);border:2px solid var(--kant);border-radius:16px;overflow:hidden}
-#duk{display:block;width:100%;height:100%}
+#duk{display:block;position:absolute;inset:0;width:100%;height:100%}
 #kotte{position:absolute;width:54px;height:54px;right:8px;bottom:6px;pointer-events:none}
 #kotte svg, #kotte img{width:100%;height:100%;display:block}
 #kotte.hopp{animation:hopp .28s ease}
